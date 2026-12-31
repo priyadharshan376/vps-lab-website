@@ -1,129 +1,73 @@
 # VPS Lab Website
 
-A ready-to-launch website for VPS Lab (Watrap). Built with Next.js + Tailwind CSS.
-No backend or Firebase needed — the booking form sends details straight to your
-WhatsApp via a pre-filled message link.
+A diagnostic laboratory website for **VPS Lab (Watrap, Tamil Nadu)** built with **Next.js 14**, **React 18**, and **Tailwind CSS**, deployed on Vercel.
 
-## ⚠️ Before you launch — check this
+**Live Site:** [https://vps-lab-website.vercel.app](https://vps-lab-website.vercel.app)
 
-`lib/site-config.js` has the phone number `807465380`, which is **9 digits**.
-Indian mobile numbers are normally 10 digits, so double-check this and fix it
-if a digit is missing — otherwise the "Call" and "WhatsApp" buttons won't work.
+## Problem Statement
 
-## Run it locally
+Local diagnostic laboratories need a fast, mobile-friendly web presence where patients can browse available lab tests, view operating hours/location, and book home sample collection without complex account registration.
 
-You'll need [Node.js](https://nodejs.org) installed (version 18 or newer).
+## Proposed Solution
+
+A static/SSR Next.js web application with centralized configuration (`lib/site-config.js` and `lib/tests.js`) that formats booking requests directly into pre-filled WhatsApp messages (`wa.me`).
+
+## Features
+
+- **Service & Test Directory**: Categorized lab tests driven by `lib/tests.js`.
+- **WhatsApp Booking Flow**: Client-side booking form that builds a structured WhatsApp message without requiring a backend database.
+- **Responsive Design**: Mobile-first layout with Tailwind CSS.
+- **Centralized Config**: Single config file (`lib/site-config.js`) for contact details, hours, and gallery images.
+
+## Technology Stack
+
+- Next.js 14 (`^14.2.35`), React 18, Tailwind CSS 3, PostCSS, Vercel
+
+## Architecture
+
+```mermaid
+flowchart LR
+    User["Patient Browser"] --> Next["Next.js Pages (Home, Services, About, Contact)"]
+    Next --> Config["lib/site-config.js & lib/tests.js"]
+    Next -->|Booking Submit| WA["WhatsApp (wa.me deep link)"]
+```
+
+## Folder Structure
+
+```text
+├── components/     # Layout, Header, Footer, About, and UI sections
+├── lib/
+│   ├── site-config.js  # Lab name, 10-digit phone, address, hours, image paths
+│   └── tests.js        # Categorized test catalog
+├── pages/
+│   ├── index.js        # Home page
+│   ├── services.js     # Test catalog
+│   ├── about.js        # About & photo gallery
+│   └── contact.js      # Booking form & contact info
+└── public/             # Static assets
+```
+
+## Prerequisites & Running Locally
+
+- Node.js 18+
 
 ```bash
 npm install
 npm run dev
 ```
 
-Then open http://localhost:3000 in your browser.
+Open `http://localhost:3000`.
 
-## Adding real photos (recommended before launch)
+## Deployment
 
-The site ships with tasteful placeholder frames (dashed borders + camera icon)
-instead of stock photos — using a real business's site with fake stock photos
-of strangers/other labs looks inauthentic and can be a copyright problem.
-Real phone photos of the actual lab work much better and are completely free.
+Deployed on Vercel (`https://vps-lab-website.vercel.app`). Any push to `main` triggers an automatic Vercel production build (`npm run build`).
 
-To add them:
+## Known Limitations & Future Improvements
 
-1. Take photos of the lab front, reception, sample collection area, equipment
-   — good lighting matters more than a fancy camera.
-2. Put the image files in `public/images/` (e.g. `public/images/lab-front.jpg`).
-3. Open `lib/site-config.js` and set:
-   ```js
-   heroImage: "/images/lab-front.jpg",
-   galleryImages: [
-     { src: "/images/reception.jpg", alt: "VPS Lab reception" },
-     { src: "/images/sample-collection.jpg", alt: "Sample collection area" },
-     { src: "/images/equipment.jpg", alt: "Testing equipment" },
-   ],
-   ```
-4. Save — the placeholders are replaced by your real photos automatically,
-   no other code changes needed.
+- Bookings are sent via WhatsApp rather than persisted in a database; integrating with the **LabCare** Spring Boot API is a planned next step.
+- Real lab photos can be added to `public/images/` and referenced in `lib/site-config.js`.
+- Screenshots: `TODO` — add desktop/mobile screenshots to `docs/`.
 
-Recommended sizes: hero image roughly 800×1000px (portrait), gallery images
-roughly 800×600px (landscape) — anything close works fine, they're auto-cropped.
+## License
 
-## What to edit
-
-Everything content-related lives in two places, so you rarely need to touch
-the component files:
-
-- **`lib/site-config.js`** — lab name, phone number, address, hours.
-- **`lib/tests.js`** — the list of tests, grouped by category. Add, remove, or
-  rename tests/categories here and the Services section and booking form
-  dropdown update automatically.
-- **`components/About.js`** — the "About the lab" paragraph. Replace the
-  placeholder text with real details (how long you've been running, any
-  certifications you actually hold, etc.) — there's a comment marking exactly
-  where to edit.
-
-## How the booking form works
-
-There's no backend or database. When someone submits the form, it builds a
-WhatsApp message from their answers and opens `wa.me` with that message
-pre-filled — they just tap send. You'll receive it as a normal WhatsApp
-message on the lab's number.
-
-This is the fastest way to launch. Later, if you want bookings to be saved
-automatically (e.g. into a spreadsheet or database, or shown in your LabCare
-app), that needs a small backend — a good next step once the site is live and
-you've seen how people actually use it.
-
-## Deploy it (free)
-
-The easiest option is [Vercel](https://vercel.com), made by the creators of
-Next.js:
-
-1. Push this folder to a GitHub repository.
-2. Go to vercel.com, sign in with GitHub, and click "New Project."
-3. Select the repository — Vercel detects it's a Next.js app automatically.
-4. Click Deploy. You'll get a live `.vercel.app` URL in about a minute.
-5. Optionally, connect a custom domain (e.g. `vpslab.in`) from the Vercel
-   project settings.
-
-## Project structure
-
-```
-pages/
-  _app.js       — loads fonts and global styles
-  _document.js  — base HTML document, favicon
-  index.js      — Home page (hero, quick service highlights, CTA)
-  services.js   — full test list
-  about.js      — about the lab + photo gallery
-  contact.js    — booking form + address/phone/map
-components/
-  Layout.js     — shared Header + Footer wrapper used by every page
-  Header.js     — nav bar linking to the pages above, call/WhatsApp buttons
-  Hero.js       — home page banner
-  ServicesTeaser.js — home page preview of a few test categories
-  CtaBanner.js  — "Book or contact us" banner
-  About.js      — about the lab (edit this with real details)
-  Services.js   — full list of tests, pulled from lib/tests.js
-  BookingForm.js— booking form → WhatsApp
-  Contact.js    — address, phone, map
-  Gallery.js    — photo gallery (placeholders until you add real photos)
-  Footer.js
-  icons.js      — small SVG icon set used next to each test category
-lib/
-  site-config.js — lab name, phone, address, hours, photos
-  tests.js       — test categories and names
-styles/
-  globals.css
-```
-
-This is a proper multi-page site — Home, Services, About, and Contact are
-separate pages linked from the nav bar, not sections on one long page.
-
-## Next steps (optional, once this is live)
-
-- Add real photos of the lab/staff to make it feel more personal.
-- Swap the map embed's address in `components/Contact.js` if the pin isn't
-  accurate — search the address on Google Maps and copy the exact text.
-- If you later want the website and the LabCare Flutter app to share data
-  (e.g. bookings appearing in the same place), that's a bigger step involving
-  Firebase on the web side — worth doing once the site itself is stable.
+MIT — see [LICENSE](LICENSE).
